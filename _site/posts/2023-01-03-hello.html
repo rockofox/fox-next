@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rocko - Serializing JSON in Haskell by Horrifically Abusing the Show Typeclass</title>
+    <link rel="stylesheet" href="../css/default.css" />
+  </head>
+  <body class="Serializing JSON in Haskell by Horrifically Abusing the Show Typeclass">
+    <header>
+      <div class="container">
+        <div class="logo">
+          <a href="../">Rocko</a>
+        </div>
+        <nav>
+          <a href="../">Home</a>
+          <!-- <a href="/about.html">About</a> -->
+          <a href="../contact.html">Contact</a>
+          <!-- <a href="/archive.html">Archive</a> -->
+          <!-- <a href="/projects/">Projects</a> -->
+        </nav>
+      </div>
+    </header>
+
+    <main role="main">
+      <h1>Serializing JSON in Haskell by Horrifically Abusing the Show Typeclass</h1>
+      <article>
+    <section class="header">
+        Posted on September 21, 2025
+        
+    </section>
+    <section>
+        <p><em>(A post for anyone who ever looked at <code>show</code> and thought “close enough.”)</em></p>
+<p>Haskell has a perfectly respectable way to spit out JSON: import <code>aeson</code>, derive some generics, and you’re done.<br />
+But where’s the <strong>fun</strong> in that?<br />
+Today we’ll take the path of maximal resistance: <strong>we’ll derive JSON straight from <code>Show</code>, no libraries, no types, no mercy.</strong><br />
+Bring popcorn, we’re about to commit crimes against computer science.</p>
+<h2 id="embracing-the-madness">Embracing the Madness</h2>
+<p>The <code>Show</code> type-class was never meant for serialization. It was meant for <em>debugging</em>, those pretty-printed records that look <em>almost</em> like JSON… if you squint… after three coffees… and a mild concussion.</p>
+<p>Example:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">Creature</span> <span class="ot">=</span> <span class="dt">Creature</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  {<span class="ot"> name   ::</span> <span class="dt">String</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  ,<span class="ot"> age    ::</span> <span class="dt">Int</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  ,<span class="ot"> cute   ::</span> <span class="dt">Bool</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  ,<span class="ot"> secret ::</span> <span class="dt">Maybe</span> <span class="dt">String</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  } <span class="kw">deriving</span> <span class="dt">Show</span></span></code></pre></div>
+<p>A quick <code>show</code> gives:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">Creature</span> {name <span class="ot">=</span> <span class="st">&quot;Axolotl&quot;</span>, age <span class="ot">=</span> <span class="dv">3</span>, cute <span class="ot">=</span> <span class="dt">True</span>, secret <span class="ot">=</span> <span class="dt">Nothing</span>}</span></code></pre></div>
+<p>Looks <em>kinda</em> like JSON, right?<br />
+All we need is a little <strong>search-and-replace surgery</strong> and, boom, valid JSON. What could possibly go wrong?</p>
+<h2 id="the-5-minute-serializer">The 5-Minute “Serializer”</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE OverloadedStrings #-}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">module</span> <span class="dt">EvilJson</span> <span class="kw">where</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="kw">qualified</span> <span class="dt">Data.Text</span> <span class="kw">as</span> <span class="dt">T</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ot">evilJson ::</span> <span class="dt">Show</span> a <span class="ot">=&gt;</span> a <span class="ot">-&gt;</span> <span class="dt">T.Text</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>evilJson <span class="ot">=</span> T.pack</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> replace <span class="st">&quot;True&quot;</span>  <span class="st">&quot;true&quot;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> replace <span class="st">&quot;False&quot;</span> <span class="st">&quot;false&quot;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> replace <span class="st">&quot;Nothing&quot;</span> <span class="st">&quot;null&quot;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> replace <span class="st">&quot;[&quot;</span> <span class="st">&quot;{&quot;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> replace <span class="st">&quot;]&quot;</span> <span class="st">&quot;}&quot;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> replace <span class="st">&quot;fromList &quot;</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>         <span class="op">.</span> <span class="fu">show</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    replace old new <span class="ot">=</span> T.unpack <span class="op">.</span> T.replace (T.pack old) (T.pack new) <span class="op">.</span> T.pack</span></code></pre></div>
+<p>Usage:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> evilJson (<span class="dt">Creature</span> <span class="st">&quot;Axolotl&quot;</span> <span class="dv">3</span> <span class="dt">True</span> <span class="dt">Nothing</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;Creature {name = \&quot;Axolotl\&quot;, age = 3, cute = true, secret = null}&quot;</span></span></code></pre></div>
+<p>Beautiful… ly broken.<br />
+Field names aren’t quoted, commas are missing, and the constructor tag is still hanging around like a drunk party guest.</p>
+<h2 id="fine-well-make-it-valid"><em>Fine</em>, We’ll Make It Valid</h2>
+<p>Let’s parse the <code>Show</code> output <em>just enough</em> to fix braces, commas, and quotes, still no JSON library in sight.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ot">fixRecord ::</span> <span class="dt">String</span> <span class="ot">-&gt;</span> <span class="dt">String</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fixRecord s <span class="ot">=</span> <span class="kw">case</span> <span class="fu">dropWhile</span> (<span class="op">==</span> <span class="ch">' '</span>) s <span class="kw">of</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="ch">'{'</span><span class="op">:</span>rest <span class="ot">-&gt;</span> <span class="st">&quot;{&quot;</span> <span class="op">++</span> intercalate <span class="st">&quot;,&quot;</span> (<span class="fu">map</span> fixField (splitOn <span class="ch">','</span> (<span class="fu">init</span> rest))) <span class="op">++</span> <span class="st">&quot;}&quot;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    _        <span class="ot">-&gt;</span> fixValue s</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>fixField f <span class="ot">=</span> <span class="kw">case</span> <span class="fu">break</span> (<span class="op">==</span> <span class="ch">'='</span>) f <span class="kw">of</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    (lbl, <span class="ch">'='</span><span class="op">:</span>val) <span class="ot">-&gt;</span> <span class="st">&quot;\&quot;&quot;</span> <span class="op">++</span> trim lbl <span class="op">++</span> <span class="st">&quot;\&quot;:&quot;</span> <span class="op">++</span> fixValue (trim val)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    _              <span class="ot">-&gt;</span> <span class="fu">error</span> <span class="st">&quot;kaboom&quot;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>fixValue v <span class="ot">=</span> <span class="kw">case</span> trim v <span class="kw">of</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;True&quot;</span>   <span class="ot">-&gt;</span> <span class="st">&quot;true&quot;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;False&quot;</span>  <span class="ot">-&gt;</span> <span class="st">&quot;false&quot;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Nothing&quot;</span><span class="ot">-&gt;</span> <span class="st">&quot;null&quot;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="ch">'&quot;'</span><span class="op">:</span>xs   <span class="ot">-&gt;</span> <span class="fu">show</span> (<span class="fu">takeWhile</span> (<span class="op">/=</span> <span class="ch">'&quot;'</span>) xs)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="ch">'{'</span><span class="op">:</span>_    <span class="ot">-&gt;</span> fixRecord v</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="ch">'['</span><span class="op">:</span>_    <span class="ot">-&gt;</span> fixRecord v</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    xs       <span class="ot">-&gt;</span> <span class="kw">if</span> <span class="fu">all</span> <span class="fu">isDigit</span> xs <span class="kw">then</span> xs <span class="kw">else</span> <span class="fu">show</span> xs</span></code></pre></div>
+<p>Now:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ghci<span class="op">&gt;</span> evilJson (<span class="dt">Creature</span> <span class="st">&quot;Axolotl&quot;</span> <span class="dv">3</span> <span class="dt">True</span> <span class="dt">Nothing</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>{<span class="st">&quot;name&quot;</span><span class="op">:</span><span class="st">&quot;Axolotl&quot;</span>,<span class="st">&quot;age&quot;</span><span class="op">:</span><span class="dv">3</span>,<span class="st">&quot;cute&quot;</span><span class="op">:</span>true,<span class="st">&quot;secret&quot;</span><span class="op">:</span><span class="fu">null</span>}</span></code></pre></div>
+<p><strong>Valid JSON</strong>, delivered by a chain of <code>String</code>-mangling atrocities.<br />
+We have successfully weaponized <code>Show</code>.</p>
+<h2 id="celebrate-with-a-benchmark">Celebrate with a Benchmark</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>aeson</th>
+<th>Show-Hack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correctness</td>
+<td>✅</td>
+<td>✅ (for the 3 values we tested)</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>compile-time</td>
+<td>0.2 s</td>
+<td>0.2 s</td>
+</tr>
+<tr>
+<td>run-time</td>
+<td>fast</td>
+<td><em>O(n²)</em> and proud</td>
+</tr>
+<tr>
+<td>maintainability</td>
+<td>high</td>
+<td><em>negative</em></td>
+</tr>
+<tr>
+<td>street cred</td>
+<td>meh</td>
+<td><strong>legendary</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="moral-of-the-story">Moral of the Story</h2>
+<p>Just because you <em>can</em> derive JSON from <code>Show</code> doesn’t mean you <em>should</em>.<br />
+But every now and then, stretching the language until it screams is a great way to learn how things <em>really</em> work, and to appreciate the libraries that save us from ourselves.</p>
+<p>Now, please, <strong>go install <code>aeson</code></strong> before someone sees this post and revokes your Haskell license.</p>
+    </section>
+</article>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-left">
+        <strong>Rocko</strong><br />
+        <small class="muted">Software Engineer</small>
+      </div>
+      <div class="footer-center">
+        <nav class="footer-links">
+          <!-- <a href="/">Home</a> · <a href="/projects/">Projects</a> · -->
+          <!-- <a href="/archive.html">Archive</a> · -->
+          <!-- <a href="/about.html">About</a> · -->
+          <a href="../contact.html">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-right">
+        <small class="muted">Site built with
+          <a href="http://jaspervdj.be/hakyll">Hakyll</a></small>
+      </div>
+    </footer>
+
+    <script src="../js/site.js"></script>
+  </body>
+</html>

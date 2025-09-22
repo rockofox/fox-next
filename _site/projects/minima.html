@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rocko - Firefox Minima</title>
+    <link rel="stylesheet" href="../css/default.css" />
+  </head>
+  <body class="Firefox Minima">
+    <header>
+      <div class="container">
+        <div class="logo">
+          <a href="../">Rocko</a>
+        </div>
+        <nav>
+          <a href="../">Home</a>
+          <!-- <a href="/about.html">About</a> -->
+          <a href="../contact.html">Contact</a>
+          <!-- <a href="/archive.html">Archive</a> -->
+          <!-- <a href="/projects/">Projects</a> -->
+        </nav>
+      </div>
+    </header>
+
+    <main role="main">
+      <h1>Firefox Minima</h1>
+      <p><em>Minimalist Firefox Theme inspired by qutebrowser</em>
+<img src="https://raw.githubusercontent.com/rockofox/firefox-minima/main/screenshot_tabs.png" alt="Screenshot" />
+## What this does
+Gives Firefox a minimalist appearance and only shows the url bar when it’s focused (<kbd>CTRL</kbd> + <kbd>L</kbd>). Also, the tab bar is completely hidden when only one tab is opened, leaving the entire window for the website.
+## Installation
+1. Create a folder with the name <code>chrome</code> in your Firefox profile directory and copy the <code>userChrome.css</code> into it. To find your profile directory, go to about:support or about:profiles.
+2. Go to about:config and set <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> to <code>true</code>
+3. Restart Firefox.
+### Nix
+If you’re using <a href="https://nixos.org/">Nix</a> to manage your system, you can install the theme in a declerative way too:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode nix"><code class="sourceCode nix"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>programs<span class="op">.</span>firefox = <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">enable</span> <span class="op">=</span> <span class="cn">true</span><span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">profiles</span>.<span class="va">default</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="va">isDefault</span> <span class="op">=</span> <span class="cn">true</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="va">userChrome</span> <span class="op">=</span> <span class="st">''</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">        @import &quot;</span><span class="sc">${</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">builtins</span><span class="op">.</span>fetchGit <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                <span class="va">url</span> <span class="op">=</span> <span class="st">&quot;https://github.com/rockofox/firefox-minima&quot;</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                <span class="va">ref</span> <span class="op">=</span> <span class="st">&quot;main&quot;</span><span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                <span class="va">rev</span> <span class="op">=</span> <span class="st">&quot;96da97aa71ef4bf61feaa4d54395598e3bd7f0d3&quot;</span><span class="op">;</span> <span class="co"># &lt;-- Change this</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>          <span class="sc">}</span><span class="st">/userChrome.css&quot;;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="st">          ''</span><span class="op">;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="va">settings</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Enable userChrome customizations</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;toolkit.legacyUserProfileCustomizations.stylesheets&quot;</span> <span class="op">=</span> <span class="cn">true</span><span class="op">;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>;</span></code></pre></div>
+<p>You will need to specify what revision to fetch, see <a href="https://nixos.org/manual/nix/stable/language/builtins.html#builtins-fetchGit"><code>fetchGit</code> documentation</a> for more information.</p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-left">
+        <strong>Rocko</strong><br />
+        <small class="muted">Software Engineer</small>
+      </div>
+      <div class="footer-center">
+        <nav class="footer-links">
+          <!-- <a href="/">Home</a> · <a href="/projects/">Projects</a> · -->
+          <!-- <a href="/archive.html">Archive</a> · -->
+          <!-- <a href="/about.html">About</a> · -->
+          <a href="../contact.html">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-right">
+        <small class="muted">Site built with
+          <a href="http://jaspervdj.be/hakyll">Hakyll</a></small>
+      </div>
+    </footer>
+
+    <script src="../js/site.js"></script>
+  </body>
+</html>

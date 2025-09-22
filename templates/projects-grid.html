@@ -1,0 +1,38 @@
+<div class="projects-section">
+  <div class="section-header">
+    <h2>Projects</h2>
+    <p class="lead">Selected work and experiments.</p>
+  </div>
+
+  <div class="projects-grid">
+    $for(projects)$
+    <article class="project-card">
+      $if(cover)$
+      <!-- <a class="project-thumb" href="$url$" -->
+      <!--   ><img src="$cover$" alt="$title$" -->
+      <!-- /></a> -->
+      $endif$
+      <div class="project-body">
+        <h3 class="project-title">
+          <!-- <a href="$url$"> -->
+            $title$
+          <!-- </a> -->
+        </h3>
+        <p class="project-summary">$summary$</p>
+        <div class="project-meta">
+          <!-- <time>$date$</time> -->
+          $if(github)$
+          <a
+            class="project-github"
+            href="$github$"
+            target="_blank"
+            rel="noopener"
+            >GitHub</a
+          >
+          $endif$
+        </div>
+      </div>
+    </article>
+    $endfor$
+  </div>
+</div>
