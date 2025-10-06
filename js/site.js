@@ -1,4 +1,4 @@
-(function () {
+document.addEventListener("DOMContentLoaded", function() {
   // Add .active class to nav links using body page class as primary method,
   // fallback to URL matching for nested/relative pages.
   try {
@@ -26,4 +26,9 @@
       if (normHref === normPath) a.classList.add("active");
     });
   } catch (e) {}
-})();
+  
+  // Initialize highlight.js
+  if (typeof hljs !== 'undefined') {
+    hljs.highlightAll();
+  }
+});

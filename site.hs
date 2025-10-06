@@ -3,12 +3,19 @@
 import           Data.Monoid (mappend)
 import           Hakyll
 import           Data.Maybe (fromMaybe)
+import           Text.Pandoc.Highlighting (pygments)
+import           Text.Pandoc.Options (WriterOptions(..))
 
 
 --------------------------------------------------------------------------------
 config :: Configuration
 config = defaultConfiguration
   { destinationDirectory = "docs"
+  }
+
+myWriterOptions :: WriterOptions
+myWriterOptions = defaultHakyllWriterOptions
+  { writerHighlightStyle = Just pygments
   }
 
 main :: IO ()
@@ -28,13 +35,13 @@ main = hakyllWith config $ do
 
     match (fromList ["about.rst", "contact.markdown"]) $ do
         route   $ setExtension "html"
-        compile $ pandocCompiler
+        compile $ pandocCompilerWith defaultHakyllReaderOptions myWriterOptions
             >>= loadAndApplyTemplate "templates/default.html" defaultContext
             >>= relativizeUrls
 
     match "posts/*" $ do
         route $ setExtension "html"
-        compile $ pandocCompiler
+        compile $ pandocCompilerWith defaultHakyllReaderOptions myWriterOptions
             >>= loadAndApplyTemplate "templates/post.html"    postCtx
             >>= loadAndApplyTemplate "templates/default.html" postCtx
             >>= relativizeUrls
@@ -42,14 +49,14 @@ main = hakyllWith config $ do
     -- Serve project pages (converted from Hugo "projects/*")
     match "projects/*" $ do
         route $ setExtension "html"
-        compile $ pandocCompiler
+        compile $ pandocCompilerWith defaultHakyllReaderOptions myWriterOptions
             >>= loadAndApplyTemplate "templates/default.html" defaultContext
             >>= relativizeUrls
 
     -- Serve top-level pages (like test.markdown)
     match (fromList ["about.rst", "contact.markdown", "test.markdown"]) $ do
         route   $ setExtension "html"
-        compile $ pandocCompiler
+        compile $ pandocCompilerWith defaultHakyllReaderOptions myWriterOptions
             >>= loadAndApplyTemplate "templates/default.html" defaultContext
             >>= relativizeUrls
 
