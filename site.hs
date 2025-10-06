@@ -33,6 +33,11 @@ main = hakyllWith config $ do
         route idRoute
         compile copyFileCompiler
 
+    -- Copy CNAME
+    match "CNAME" $ do
+        route idRoute
+        compile copyFileCompiler
+
     match (fromList ["about.rst", "contact.markdown"]) $ do
         route   $ setExtension "html"
         compile $ pandocCompilerWith defaultHakyllReaderOptions myWriterOptions
