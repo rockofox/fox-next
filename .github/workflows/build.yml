@@ -37,7 +37,7 @@ jobs:
 
     - name: Build site
       run: |
-        cabal run
+        cabal run site -- build
         ls -la docs/
 
     - name: Deploy to GitHub Pages
