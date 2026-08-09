@@ -1,23 +1,17 @@
 ---
 title: Serializing JSON in Haskell by Horrifically Abusing the Show Typeclass
 date: '2025-09-22T00:00:20+01:00'
-summary: 'Have you ever looked at yourself in the mirror and thought "Huh. I wonder what the worst way to write JSON is?" Well, I have. And I have the answer.'
+summary: 'I wanted JSON output, but I also wanted to make a terrible decision. Naturally, I replaced a derived Show instance.'
 
 ---
-*(A post for anyone who ever looked at ```show``` and thought “close enough.”)*
 
+I wanted a small JSON endpoint for a tiny Haskell program. The sensible answer was to use a JSON library. The sensible answer was also boring, so I looked at the ```Show``` typeclass and decided it was probably close enough.
 
-Haskell has a perfectly respectable way to spit out JSON: import ```aeson```, derive some generics, and you’re done.  
-But where’s the **fun** in that?  
-Today we’ll take the path of maximal resistance: **we’ll derive JSON straight from ```Show```, no libraries, no types, no mercy.**  
-Bring popcorn, we’re about to commit crimes against computer science.
+This is not a recommendation. It is more like a reconstruction of a bad decision.
 
+## The First Mistake
 
-## Embracing the Madness
-
-The ```Show``` type-class was never meant for serialization. It was meant for *debugging*, those pretty-printed records that look *almost* like JSON… if you squint… after three coffees… and a mild concussion.
-
-Example:
+Here is the sort of type Haskell is happy to print for us:
 
 ```haskell
 data Creature = Creature
@@ -28,99 +22,129 @@ data Creature = Creature
   } deriving Show
 ```
 
-A quick ```show``` gives:
+The derived instance gives us this:
 
 ```haskell
 Creature {name = "Axolotl", age = 3, cute = True, secret = Nothing}
 ```
 
-Looks *kinda* like JSON, right?  
-All we need is a little **search-and-replace surgery** and, boom, valid JSON. What could possibly go wrong?
+It has a constructor name, unquoted keys, capitalised booleans, and a ```Nothing``` where JSON expects ```null```. It is not JSON. It is Haskell trying to look helpful.
 
+The obvious approach is to replace a few words. ```True``` becomes ```true```. ```Nothing``` becomes ```null```. Maybe braces can be shuffled around a bit.
 
-## The 5-Minute “Serializer”
+That approach has two problems. The first is that it does not work. The second is that it gives you a parser-shaped problem before you have written any parser.
+
+## Making Show Lie
+
+Instead of parsing the output of ```show```, I can write a different ```Show``` instance. This is worse in a more direct way.
 
 ```haskell
-{-# LANGUAGE OverloadedStrings #-}
-module EvilJson where
+import Data.List (intercalate)
 
-import qualified Data.Text as T
+data Creature = Creature
+  { name   :: String
+  , age    :: Int
+  , cute   :: Bool
+  , secret :: Maybe String
+  }
 
-evilJson :: Show a => a -> T.Text
-evilJson = T.pack
-         . replace "True"  "true"
-         . replace "False" "false"
-         . replace "Nothing" "null"
-         . replace "[" "{"
-         . replace "]" "}"
-         . replace "fromList " ""
-         . show
-  where
-    replace old new = T.unpack . T.replace (T.pack old) (T.pack new) . T.pack
+instance Show Creature where
+  show (Creature creatureName creatureAge isCute creatureSecret) =
+    jsonObject
+      [ ("name", jsonString creatureName)
+      , ("age", show creatureAge)
+      , ("cute", jsonBool isCute)
+      , ("secret", jsonMaybe jsonString creatureSecret)
+      ]
 ```
 
-Usage:
+Now ```show``` is secretly an encoder. The type still says nothing about JSON, and the function still returns an ordinary ```String```, but the output looks much more convincing:
 
 ```haskell
-ghci> evilJson (Creature "Axolotl" 3 True Nothing)
-"Creature {name = \"Axolotl\", age = 3, cute = true, secret = null}"
-```
-
-Beautiful… ly broken.  
-Field names aren’t quoted, commas are missing, and the constructor tag is still hanging around like a drunk party guest.
-
-
-## *Fine*, We’ll Make It Valid
-
-Let’s parse the ```Show``` output *just enough* to fix braces, commas, and quotes, still no JSON library in sight.
-
-```haskell
-fixRecord :: String -> String
-fixRecord s = case dropWhile (== ' ') s of
-    '{':rest -> "{" ++ intercalate "," (map fixField (splitOn ',' (init rest))) ++ "}"
-    _        -> fixValue s
-
-fixField f = case break (== '=') f of
-    (lbl, '=':val) -> "\"" ++ trim lbl ++ "\":" ++ fixValue (trim val)
-    _              -> error "kaboom"
-
-fixValue v = case trim v of
-    "True"   -> "true"
-    "False"  -> "false"
-    "Nothing"-> "null"
-    '"':xs   -> show (takeWhile (/= '"') xs)
-    '{':_    -> fixRecord v
-    '[':_    -> fixRecord v
-    xs       -> if all isDigit xs then xs else show xs
-```
-
-Now:
-
-```haskell
-ghci> evilJson (Creature "Axolotl" 3 True Nothing)
+show (Creature "Axolotl" 3 True Nothing)
 {"name":"Axolotl","age":3,"cute":true,"secret":null}
 ```
 
-**Valid JSON**, delivered by a chain of ```String```-mangling atrocities.  
-We have successfully weaponized ```Show```.
+The object helper is not complicated. That is part of the trap.
 
-## Celebrate with a Benchmark
+```haskell
+jsonObject :: [(String, String)] -> String
+jsonObject fields =
+  "{" ++ intercalate "," (map renderField fields) ++ "}"
+  where
+    renderField (key, value) = jsonString key ++ ":" ++ value
 
-| Metric         | aeson | Show-Hack |
-|----------------|-------|-----------|
-| Correctness    | ✅    | ✅ (for the 3 values we tested) |
-| Dependencies   | 1     | 0         |
-| compile-time   | 0.2 s | 0.2 s     |
-| run-time       | fast  | *O(n²)* and proud |
-| maintainability| high  | *negative* |
-| street cred    | meh   | **legendary** |
+jsonBool :: Bool -> String
+jsonBool True  = "true"
+jsonBool False = "false"
 
+jsonMaybe :: (a -> String) -> Maybe a -> String
+jsonMaybe _      Nothing  = "null"
+jsonMaybe encode (Just x) = encode x
+```
 
-## Moral of the Story
+At this point the program has crossed an important line. ```show creature``` is no longer useful as a debugging representation. If I print a creature while investigating a bug, I get something that looks like a wire format. If I change the JSON field names, I also change my logs.
 
-Just because you *can* derive JSON from ```Show``` doesn’t mean you *should*.  
-But every now and then, stretching the language until it screams is a great way to learn how things *really* work, and to appreciate the libraries that save us from ourselves.
+This is why global instances are fun right up until somebody has to maintain them.
 
-Now, please, **go install ```aeson```** before someone sees this post and revokes your Haskell license.
+## The String Problem
 
+There is still one unpleasant detail. Strings need escaping. A name containing a quote should not be allowed to close the JSON string early.
 
+```haskell
+jsonString :: String -> String
+jsonString value = '"' : concatMap escape value ++ "\""
+  where
+    escape '"'  = "\\\""
+    escape '\\' = "\\\\"
+    escape '\n' = "\\n"
+    escape '\r' = "\\r"
+    escape '\t' = "\\t"
+    escape c    = [c]
+```
+
+This handles the obvious cases, which is not the same thing as handling strings correctly. JSON has rules for control characters and Unicode escapes too. The little function above is already more serious than the original idea of doing a few replacements, but it is still a homemade serialization format hiding inside ```Show```.
+
+Try a name with a quote:
+
+```haskell
+show (Creature "Dr. \"Bones\"" 42 False (Just "secret"))
+{"name":"Dr. \"Bones\"","age":42,"cute":false,"secret":"secret"}
+```
+
+At least the quote stays inside the value. That feels like a success until you remember that the entire point of this exercise was to avoid using the thing that already solves this problem.
+
+## It Gets Worse With Lists
+
+One object is manageable. Arrays add another helper and another place to accidentally produce valid-looking nonsense.
+
+```haskell
+jsonArray :: (a -> String) -> [a] -> String
+jsonArray encode values =
+  "[" ++ intercalate "," (map encode values) ++ "]"
+```
+
+We can add a list of names to the creature, then thread that through the hand-written instance. Every new field means more code in a place that was supposed to be a harmless debugging instance.
+
+There is also no general ```Show a => a -> JSON``` function hiding around the corner. ```Show``` gives us text, not structure. Once the structure has been flattened into text, we have to guess where the values end, whether a quote was escaped, and whether ```True``` appeared inside a string.
+
+The type system cannot help much after we have thrown the type away.
+
+## Why This Is a Bad Idea
+
+This small example has several problems that a real JSON library has already spent years dealing with:
+
+* ```Show``` is meant for human-readable output, not a stable API.
+* The output type is ```String```, so there is no distinction between valid JSON and almost JSON.
+* Every domain type needs a carefully maintained instance.
+* Escaping is easy to get nearly right.
+* A change intended for logging can break an HTTP client.
+* There is no decoder, schema, validation, or useful error message.
+
+The code is not useless. It shows exactly what a typeclass method is doing. An instance is just the implementation selected for a particular type, and there is nothing stopping that implementation from being a terrible idea.
+
+It also shows why the typeclass you choose matters. ```Show``` communicates “turn this into a readable Haskell representation.” A JSON typeclass communicates “turn this into a JSON value.” Those are different jobs, even if both eventually produce text.
+
+The proper version would build a JSON value first and render it later. The even more proper version would use ```aeson```, derive the instances, and spend the afternoon doing something else.
+
+I chose ```Show``` because I wanted to see how far I could push a debugging feature before it became a serialization library. The answer is about three helper functions past the point where I should have stopped.
