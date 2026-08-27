@@ -3,8 +3,11 @@ name: Build and Deploy
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    paths-ignore:
+      - 'CLAUDE.md'
+      - 'actions.txt'
+      - '.gitignore'
+      - '.DS_Store'
 
 permissions:
   contents: read
@@ -20,7 +23,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
     - name: Setup Haskell
       uses: haskell-actions/setup@v2
@@ -28,25 +32,33 @@ jobs:
         ghc-version: '9.4'
         cabal-version: '3.10'
 
-    - name: Cache dependencies
-      uses: actions/cache@v3
+    - name: Cache Cabal dependencies
+      uses: actions/cache@v4
       with:
         path: |
           ~/.cabal/packages
           ~/.cabal/store
           dist-newstyle
-        key: ${{ runner.os }}-cabal-${{ hashFiles('**/fox-next.cabal') }}
+        key: ${{ runner.os }}-ghc-9.4-cabal-3.10-${{ hashFiles('cabal.project.freeze', 'fox-next.cabal') }}
         restore-keys: |
-          ${{ runner.os }}-cabal-
+          ${{ runner.os }}-ghc-9.4-cabal-3.10-
+
+    - name: Cache Hakyll artifacts
+      uses: actions/cache@v4
+      with:
+        path: _cache
+        key: ${{ runner.os }}-hakyll-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-hakyll-
 
     - name: Install dependencies
       run: |
         cabal update
-        cabal build --only-dependencies
+        cabal build --only-dependencies -j2
 
     - name: Build site
       run: |
-        cabal run site -- build
+        cabal run site -j2 -- build
         ls -la docs/
         
     - name: Upload static files as artifact
@@ -65,3 +77,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
