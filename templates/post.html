@@ -1,11 +1,21 @@
-<article>
-    <section class="header">
-        Posted on $date$
-        $if(author)$
-            by $author$
-        $endif$
-    </section>
-    <section>
-        $body$
-    </section>
+<article class="article-view">
+  <header class="article-header">
+    <div class="article-meta">
+      <time>$date$</time>
+      $if(author)$
+      <span>&middot; By $author$</span>
+      $endif$
+    </div>
+    $if(summary)$
+    <p class="article-lead">$summary$</p>
+    $endif$
+  </header>
+
+  <div class="article-body">
+    $body$
+  </div>
+
+  <footer class="article-footer">
+    <a href="/archive.html" class="back-link">&larr; Back to all posts</a>
+  </footer>
 </article>

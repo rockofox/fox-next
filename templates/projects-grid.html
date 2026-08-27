@@ -1,38 +1,32 @@
-<div class="projects-section">
-  <div class="section-header">
-    <h2>Projects</h2>
-    <p class="lead">Selected work and experiments.</p>
-  </div>
-
-  <div class="projects-grid">
-    $for(projects)$
-    <article class="project-card">
-      $if(cover)$
-      <!-- <a class="project-thumb" href="$url$" -->
-      <!--   ><img src="$cover$" alt="$title$" -->
-      <!-- /></a> -->
-      $endif$
-      <div class="project-body">
-        <h3 class="project-title">
-          <!-- <a href="$url$"> -->
-            $title$
-          <!-- </a> -->
-        </h3>
-        <p class="project-summary">$summary$</p>
-        <div class="project-meta">
-          <!-- <time>$date$</time> -->
+<div class="projects-compact" id="home-projects-list">
+  $for(projects)$
+  <div class="project-row">
+    <div class="project-info">
+      <span class="project-title">
+        $if(link)$
+        <a href="$link$" target="_blank" rel="noopener">$title$</a>
+        $else$
           $if(github)$
-          <a
-            class="project-github"
-            href="$github$"
-            target="_blank"
-            rel="noopener"
-            >GitHub</a
-          >
+          <a href="$github$" target="_blank" rel="noopener">$title$</a>
+          $else$
+          <a href="$url$">$title$</a>
           $endif$
-        </div>
-      </div>
-    </article>
-    $endfor$
+        $endif$
+      </span>
+      <span class="project-desc">$summary$</span>
+    </div>
+    <div class="project-links">
+      $if(github)$
+      <a href="$github$" target="_blank" rel="noopener">source</a>
+      $endif$
+      $if(link)$
+      <a href="$link$" target="_blank" rel="noopener">demo</a>
+      $endif$
+      <a href="$url$" class="notes-link">notes</a>
+    </div>
   </div>
+  $endfor$
+</div>
+<div class="projects-toggle-wrapper">
+  <button type="button" id="projects-toggle-btn" class="text-toggle-btn">Show more projects &darr;</button>
 </div>

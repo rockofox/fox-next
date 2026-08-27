@@ -1,34 +1,71 @@
 document.addEventListener("DOMContentLoaded", function() {
-  // Add .active class to nav links using body page class as primary method,
-  // fallback to URL matching for nested/relative pages.
+  // Theme toggle
   try {
-    var page = document.body.className || "";
-    if (page) {
-      var links = document.querySelectorAll("header nav a");
-      links.forEach(function (a) {
-        var href = a.getAttribute("href") || "";
-        if (
-          href.indexOf(page) !== -1 ||
-          href.endsWith(page) ||
-          href.endsWith(page + "/")
-        ) {
-          a.classList.add("active");
+    const themeBtn = document.getElementById("theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", function() {
+        const currentAttr = document.documentElement.getAttribute("data-theme");
+        let newTheme = "light";
+        if (currentAttr === "light") {
+          newTheme = "dark";
+        } else if (currentAttr === "dark") {
+          newTheme = "light";
+        } else {
+          // If no manual attribute, check system preference
+          const isSystemLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+          newTheme = isSystemLight ? "dark" : "light";
         }
+        document.documentElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
       });
     }
-    // fallback: match by normalized pathname suffix
-    var links = document.querySelectorAll("header nav a");
-    var path = window.location.pathname || "";
-    links.forEach(function (a) {
-      var href = a.getAttribute("href") || "";
-      var normHref = href.replace(/\/index\.html$/, "/").replace(/\/$/, "/");
-      var normPath = path.replace(/\/index\.html$/, "/").replace(/\/$/, "/");
-      if (normHref === normPath) a.classList.add("active");
+  } catch (e) {}
+
+  // Highlight active navigation links
+  try {
+    const currentPath = window.location.pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "") || "/";
+    const navLinks = document.querySelectorAll(".site-nav .nav-link");
+
+    navLinks.forEach(function(link) {
+      const linkHref = (link.getAttribute("href") || "").replace(/\/index\.html$/, "/").replace(/\/$/, "") || "/";
+      if (linkHref === currentPath) {
+        link.classList.add("active");
+      } else if (linkHref !== "/" && currentPath.startsWith(linkHref)) {
+        link.classList.add("active");
+      }
     });
   } catch (e) {}
-  
+
+  // Toggle more projects on homepage
+  try {
+    const projectsList = document.getElementById("home-projects-list");
+    const toggleBtn = document.getElementById("projects-toggle-btn");
+
+    if (projectsList && toggleBtn) {
+      const items = projectsList.querySelectorAll(".project-row");
+      const defaultVisible = 4;
+      if (items.length > defaultVisible) {
+        projectsList.classList.add("has-toggle");
+        const extraCount = items.length - defaultVisible;
+        toggleBtn.textContent = `Show ${extraCount} more projects ↓`;
+
+        toggleBtn.addEventListener("click", function() {
+          const isExpanded = projectsList.classList.toggle("is-expanded");
+          if (isExpanded) {
+            toggleBtn.textContent = "Show fewer ↑";
+          } else {
+            toggleBtn.textContent = `Show ${extraCount} more projects ↓`;
+          }
+        });
+      } else {
+        const wrapper = toggleBtn.closest(".projects-toggle-wrapper");
+        if (wrapper) wrapper.style.display = "none";
+      }
+    }
+  } catch (e) {}
+
   // Initialize highlight.js
-  if (typeof hljs !== 'undefined') {
+  if (typeof hljs !== "undefined") {
     hljs.highlightAll();
   }
 });

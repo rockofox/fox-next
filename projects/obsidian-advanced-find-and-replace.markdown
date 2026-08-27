@@ -16,7 +16,7 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/obsidian-advanced-find-and-replace
+github: https://github.com/kilofox/obsidian-advanced-find-and-replace
 status: active
 weight: 99
 ---

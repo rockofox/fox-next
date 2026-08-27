@@ -14,7 +14,7 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/tmux-drag
+github: https://github.com/kilofox/tmux-drag
 status: active
 weight: 4
 ---

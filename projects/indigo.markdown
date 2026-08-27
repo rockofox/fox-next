@@ -16,13 +16,13 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/indigo
+github: https://github.com/kilofox/indigo
 link: https://indigo.fox.boo/
 status: active
 weight: 1
 ---
 
-<img align="right" width="140" height="130" src="https://github.com/rockofox/indigo/blob/main/assets/logo.png?raw=true" alt="indigo logo">
+<img align="right" width="140" height="130" src="https://github.com/kilofox/indigo/blob/main/assets/logo.png?raw=true" alt="indigo logo">
 
 Indigo is an **experimental** multiparadigm programming language designed to lay focus on functional programming, clearity and convinience.
 Inspired by F# and Haskell, it aims to deliver satisfactory functional programming features, while exploring new concepts.

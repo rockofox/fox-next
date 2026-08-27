@@ -1,3 +1,33 @@
-<h2>Projects</h2>
-<p>Here are some of my projects:</p>
-$partial("templates/post-list.html")$
+<div class="page-intro">
+  <p class="lead">Selected open-source projects, language experiments, desktop utilities, and systems software.</p>
+</div>
+
+<div class="projects-compact">
+  $for(posts)$
+  <div class="project-row">
+    <div class="project-info">
+      <span class="project-title">
+        $if(link)$
+        <a href="$link$" target="_blank" rel="noopener">$title$</a>
+        $else$
+          $if(github)$
+          <a href="$github$" target="_blank" rel="noopener">$title$</a>
+          $else$
+          <a href="$url$">$title$</a>
+          $endif$
+        $endif$
+      </span>
+      <span class="project-desc">$summary$</span>
+    </div>
+    <div class="project-links">
+      $if(github)$
+      <a href="$github$" target="_blank" rel="noopener">source</a>
+      $endif$
+      $if(link)$
+      <a href="$link$" target="_blank" rel="noopener">demo</a>
+      $endif$
+      <a href="$url$" class="notes-link">notes</a>
+    </div>
+  </div>
+  $endfor$
+</div>

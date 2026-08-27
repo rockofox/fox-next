@@ -1,7 +1,15 @@
-<ul>
-    $for(posts)$
-        <li>
-            <a href="$url$">$title$</a> - $date$
-        </li>
-    $endfor$
-</ul>
+<div class="post-list">
+  $for(posts)$
+  <article class="post-entry">
+    <time class="post-date">$date$</time>
+    <div class="post-info">
+      <h3 class="post-title">
+        <a href="$url$">$title$</a>
+      </h3>
+      $if(summary)$
+      <p class="post-summary-text">$summary$</p>
+      $endif$
+    </div>
+  </article>
+  $endfor$
+</div>

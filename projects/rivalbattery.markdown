@@ -16,10 +16,10 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/rivalbattery
+github: https://github.com/kilofox/rivalbattery
 status: inactive
 weight: 100
 ---
 
 macOS application to show SteelSeries mouse battery level in menu bar (needs [rivalcfg](https://github.com/flozz/rivalcfg) installed)
-![Screenshot](https://github.com/rockofox/rivalbattery/blob/main/screenshot.png?raw=true)
+![Screenshot](https://github.com/kilofox/rivalbattery/blob/main/screenshot.png?raw=true)

@@ -1,6 +1,7 @@
 ---
 title: "The Joy of Web Components"
 date: 2026-06-29T11:25:51+02:00
+summary: "Why reaching for native Web Components instead of heavy frameworks and bundlers can make frontend development enjoyable again."
 draft: false
 ---
 

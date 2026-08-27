@@ -16,7 +16,7 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/intellij-haskell-lsp
+github: https://github.com/kilofox/intellij-haskell-lsp
 status: active
 weight: 2
 ---
@@ -25,4 +25,4 @@ Haskell LSP is a plugin that provides Haskell language support for IntelliJ IDEA
 
 It uses the Haskell Language Server to provide features like code completion, go to definition, and more.
 
-![Screenshot](https://github.com/rockofox/intellij-haskell-lsp/blob/main/assets/screenshot.png?raw=true)
+![Screenshot](https://github.com/kilofox/intellij-haskell-lsp/blob/main/assets/screenshot.png?raw=true)

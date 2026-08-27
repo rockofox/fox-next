@@ -16,13 +16,13 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/firefox-minima
+github: https://github.com/kilofox/firefox-minima
 status: active
 weight: 0
 ---
 
 *Minimalist Firefox Theme inspired by qutebrowser*
-![Screenshot](https://raw.githubusercontent.com/rockofox/firefox-minima/main/screenshot_tabs.png)
+![Screenshot](https://raw.githubusercontent.com/kilofox/firefox-minima/main/screenshot_tabs.png)
 ## What this does
 Gives Firefox a minimalist appearance and only shows the url bar when it's focused (<kbd>CTRL</kbd> + <kbd>L</kbd>). Also, the tab bar is completely hidden when only one tab is opened, leaving the entire window for the website. 
 ## Installation
@@ -39,7 +39,7 @@ programs.firefox = {
       userChrome = ''
         @import "${
             builtins.fetchGit {
-                url = "https://github.com/rockofox/firefox-minima";
+                url = "https://github.com/kilofox/firefox-minima";
                 ref = "main";
                 rev = "96da97aa71ef4bf61feaa4d54395598e3bd7f0d3"; # <-- Change this
             }

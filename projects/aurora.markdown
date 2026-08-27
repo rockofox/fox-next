@@ -16,14 +16,14 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/aurora
+github: https://github.com/kilofox/aurora
 status: inactive
 weight: 3
 ---
 
 A x86 kernel written in C mostly as a learning experience 
 
-<img width="400" src="https://github.com/rockofox/aurora/blob/master/screenshot.png?raw=true" /><br/>
+<img width="400" src="https://github.com/kilofox/aurora/blob/master/screenshot.png?raw=true" /><br/>
 
 ## Supports
 - [x] Framebuffer terminal

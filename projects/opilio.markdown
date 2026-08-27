@@ -16,14 +16,14 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/opilio
+github: https://github.com/kilofox/opilio
 status: inactive
 weight: 100
 ---
 
 A primitive web renderer written in Rust + SDL, mostly as learning expierence and to learn how "real" web renderers work
 
-| ![Screenshot](https://github.com/rockofox/opilio/raw/main/screenshot.png) |
+| ![Screenshot](https://github.com/kilofox/opilio/raw/main/screenshot.png) |
 | :----: |
 | *A very simplistic website rendered by opilio* |
 

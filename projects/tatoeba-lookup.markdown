@@ -16,12 +16,12 @@ showFullContent: false
 readingTime: false
 hideComments: false
 color: ''
-github: https://github.com/rockofox/tatoeba-lookup
+github: https://github.com/kilofox/tatoeba-lookup
 status: active
 weight: 1
 ---
 
-<img height="500" align="right" src="https://github.com/rockofox/tatoeba-lookup/raw/main/assets/more.gif"/>
+<img height="500" align="right" src="https://github.com/kilofox/tatoeba-lookup/raw/main/assets/more.gif"/>
 <!-- <img height="500" align="right" src="assets/jp-to-en.gif"/> -->
 <br/>
  
