@@ -3,6 +3,17 @@ document.addEventListener("DOMContentLoaded", function() {
   try {
     const themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) {
+      function updateThemeAria(theme) {
+        const nextTheme = theme === "light" ? "dark" : "light";
+        themeBtn.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+        themeBtn.setAttribute("title", `Switch to ${nextTheme} mode`);
+      }
+
+      // Initialize aria label based on current active theme
+      const isSystemLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      const initialTheme = document.documentElement.getAttribute("data-theme") || (isSystemLight ? "light" : "dark");
+      updateThemeAria(initialTheme);
+
       themeBtn.addEventListener("click", function() {
         const currentAttr = document.documentElement.getAttribute("data-theme");
         let newTheme = "light";
@@ -12,11 +23,12 @@ document.addEventListener("DOMContentLoaded", function() {
           newTheme = "light";
         } else {
           // If no manual attribute, check system preference
-          const isSystemLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-          newTheme = isSystemLight ? "dark" : "light";
+          const sysLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          newTheme = sysLight ? "dark" : "light";
         }
         document.documentElement.setAttribute("data-theme", newTheme);
         localStorage.setItem("theme", newTheme);
+        updateThemeAria(newTheme);
       });
     }
   } catch (e) {}
